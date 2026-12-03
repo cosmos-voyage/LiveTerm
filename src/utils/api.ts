@@ -1,5 +1,8 @@
 import axios from 'axios';
 import config from '../../config.json';
+import aboutText from '../../about.md';
+
+// about.md is bundled locally. config.readmeUrl names that file; do not fetch a remote README.
 
 export const getProjects = async () => {
   const { data } = await axios.get(
@@ -9,8 +12,7 @@ export const getProjects = async () => {
 };
 
 export const getReadme = async () => {
-  const { data } = await axios.get(config.readmeUrl);
-  return data;
+  return aboutText.replace(/\n$/, '');
 };
 
 export const getWeather = async (city: string) => {
