@@ -1,27 +1,79 @@
 // List of commands that do not require API calls
 
-import * as bin from './index';
 import config from '../../../config.json';
 import { getReadme } from '../api';
 import { isCommandAvailable } from './availability';
 
+const helpGroups: { title: string; entries: [string, string][] }[] = [
+  {
+    title: '介绍与链接',
+    entries: [
+      ['about', '中英自我介绍'],
+      ['readme', '中英自我介绍'],
+      ['sumfetch', '简要摘要'],
+      ['banner', '首页 VOYAGER 字（打开页面也会自动出现）'],
+      ['github', '打开 GitHub 主页 https://github.com/cosmos-voyage/'],
+      ['repo', '打开本站点仓库 https://github.com/cosmos-voyage/LiveTerm'],
+      ['projects', '列出 GitHub 上的仓库'],
+      ['tv', '打开影视站 LibreTV https://tv.cosmos-voyage.top'],
+    ],
+  },
+  {
+    title: '实用工具',
+    entries: [
+      ['help', '显示指令说明'],
+      ['clear', '清屏（Ctrl+L 同样清屏）'],
+      ['weather', '查询天气，用法 weather [city]'],
+      ['quote', '随机一句名言'],
+      ['date', '显示日期'],
+      ['echo', '回显文字'],
+      ['whoami', '显示当前用户'],
+    ],
+  },
+  {
+    title: '搜索',
+    entries: [
+      ['google', '用 Google 打开查询，用法 google [query]'],
+      ['duckduckgo', '用 DuckDuckGo 打开查询，用法 duckduckgo [query]'],
+      ['bing', '用 Bing 打开查询，用法 bing [query]'],
+      ['reddit', '用 Reddit 打开查询，用法 reddit [query]'],
+    ],
+  },
+  {
+    title: '玩笑与彩蛋',
+    entries: [
+      ['ls', '玩笑指令，不是真正的文件系统'],
+      ['cd', '玩笑指令，不是真正的文件系统'],
+      ['vi', '彩蛋'],
+      ['vim', '彩蛋'],
+      ['nvim', '彩蛋'],
+      ['emacs', '彩蛋'],
+      ['sudo', '彩蛋，会 rickroll'],
+    ],
+  },
+  {
+    title: '按键',
+    entries: [['Tab', '指令补全']],
+  },
+];
+
+const alwaysListed = new Set(['clear', 'Tab']);
+
 // Help
 export const help = async (args: string[]): Promise<string> => {
-  const commands = Object.keys(bin).filter(isCommandAvailable).sort();
-  var c = '';
-  for (let i = 1; i <= commands.length; i++) {
-    if (i % 7 === 0) {
-      c += commands[i - 1] + '\n';
-    } else {
-      c += commands[i - 1] + ' ';
-    }
-  }
-  return `Welcome! Here are all the available commands:
-\n${c}\n
-[tab]: trigger completion.
-[ctrl+l]/clear: clear terminal.\n
-Type 'sumfetch' to display summary.
-`;
+  const sections = helpGroups
+    .map(({ title, entries }) => {
+      const lines = entries
+        .filter(([name]) => alwaysListed.has(name) || isCommandAvailable(name))
+        .map(([name, description]) => `  ${name.padEnd(14)}${description}`);
+      if (!lines.length) {
+        return '';
+      }
+      return [title, ...lines].join('\n');
+    })
+    .filter(Boolean);
+
+  return ['可用指令：', '', sections.join('\n\n')].join('\n');
 };
 
 // Redirection
@@ -85,6 +137,11 @@ export const github = async (args: string[]): Promise<string> => {
   window.open(`https://github.com/${config.social.github}/`);
 
   return 'Opening github...';
+};
+
+export const tv = async (args: string[]): Promise<string> => {
+  window.open('https://tv.cosmos-voyage.top');
+  return 'Opening LibreTV...';
 };
 
 export const linkedin = async (args: string[]): Promise<string> => {
