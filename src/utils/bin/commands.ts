@@ -2,16 +2,18 @@
 
 import * as bin from './index';
 import config from '../../../config.json';
+import { getReadme } from '../api';
+import { isCommandAvailable } from './availability';
 
 // Help
 export const help = async (args: string[]): Promise<string> => {
-  const commands = Object.keys(bin).sort().join(', ');
+  const commands = Object.keys(bin).filter(isCommandAvailable).sort();
   var c = '';
-  for (let i = 1; i <= Object.keys(bin).sort().length; i++) {
+  for (let i = 1; i <= commands.length; i++) {
     if (i % 7 === 0) {
-      c += Object.keys(bin).sort()[i - 1] + '\n';
+      c += commands[i - 1] + '\n';
     } else {
-      c += Object.keys(bin).sort()[i - 1] + ' ';
+      c += commands[i - 1] + ' ';
     }
   }
   return `Welcome! Here are all the available commands:
@@ -30,41 +32,65 @@ export const repo = async (args: string[]): Promise<string> => {
 
 // About
 export const about = async (args: string[]): Promise<string> => {
-  return `Hi, I am ${config.name}. 
-Welcome to my website!
-More about me:
-'sumfetch' - short summary.
-'resume' - my latest resume.
-'readme' - my github readme.`;
+  return getReadme();
 };
 
 export const resume = async (args: string[]): Promise<string> => {
+  if (!config.resume_url) {
+    return 'resume: unavailable';
+  }
   window.open(`${config.resume_url}`);
   return 'Opening resume...';
 };
 
 // Donate
 export const donate = async (args: string[]): Promise<string> => {
-  return `thank you for your interest. 
+  const paypal = config.donate_urls?.paypal;
+  const patreon = config.donate_urls?.patreon;
+  if (!paypal && !patreon) {
+    return 'donate: unavailable';
+  }
+
+  const links = [];
+  if (paypal) {
+    links.push(
+      `- <u><a class="text-light-blue dark:text-dark-blue underline" href="${paypal}" target="_blank">paypal</a></u>`,
+    );
+  }
+  if (patreon) {
+    links.push(
+      `- <u><a class="text-light-blue dark:text-dark-blue underline" href="${patreon}" target="_blank">patreon</a></u>`,
+    );
+  }
+
+  return `thank you for your interest.
 here are the ways you can support my work:
-- <u><a class="text-light-blue dark:text-dark-blue underline" href="${config.donate_urls.paypal}" target="_blank">paypal</a></u>
-- <u><a class="text-light-blue dark:text-dark-blue underline" href="${config.donate_urls.patreon}" target="_blank">patreon</a></u>
+${links.join('\n')}
 `;
 };
 
 // Contact
 export const email = async (args: string[]): Promise<string> => {
+  if (!config.email) {
+    return 'email: unavailable';
+  }
   window.open(`mailto:${config.email}`);
   return `Opening mailto:${config.email}...`;
 };
 
 export const github = async (args: string[]): Promise<string> => {
+  if (!config.social?.github) {
+    return 'github: unavailable';
+  }
   window.open(`https://github.com/${config.social.github}/`);
 
   return 'Opening github...';
 };
 
 export const linkedin = async (args: string[]): Promise<string> => {
+  if (!config.social?.linkedin) {
+    return 'linkedin: unavailable';
+  }
   window.open(`https://www.linkedin.com/in/${config.social.linkedin}/`);
 
   return 'Opening linkedin...';
@@ -109,8 +135,7 @@ directories`;
 };
 
 export const cd = async (args: string[]): Promise<string> => {
-  return `unfortunately, i cannot afford more directories.
-if you want to help, you can type 'donate'.`;
+  return `unfortunately, i cannot afford more directories.`;
 };
 
 export const date = async (args: string[]): Promise<string> => {
