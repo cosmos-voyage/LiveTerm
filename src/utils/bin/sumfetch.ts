@@ -1,7 +1,5 @@
 import config from '../../../config.json';
-
-const anchor = (href: string, label: string) =>
-  `<u><a href="${href}" target="_blank">${label}</a></u>`;
+import { anchor, escapeHtml, trustedHtml } from '../html';
 
 const resumeLine = config.resume_url
   ? ` ${anchor(config.resume_url, 'resume')}`
@@ -55,14 +53,14 @@ const lowerLines = [...contactSlots, ...footerLines];
 const lower = (index: number) => lowerLines[index] ?? '';
 const extraFooter = lowerLines.slice(7).join('\n');
 
-const sumfetch = async (args: string[]): Promise<string> => {
+const sumfetch = async (args: string[]) => {
   if (config.ascii === 'cveinnt') {
-    return `                                                  
+    return trustedHtml(`                                                  
              @@@@@@@@@@@@@                   sumfetch: summary display
         @@@@               @@@@             -----------
       @@                       @@            ABOUT
-    @@                           @@          ${config.name}
-  @@                               @@       ﰩ ${config.ps1_hostname}
+    @@                           @@          ${escapeHtml(config.name)}
+  @@                               @@       ﰩ ${escapeHtml(config.ps1_hostname)}
  @@                         @@@     @@      ${aboutSlots[0] ?? ''}
 @@        @@@                        @@     ${aboutSlots[1] ?? ''}
 @@                                   @@     -----------
@@ -75,13 +73,13 @@ const sumfetch = async (args: string[]): Promise<string> => {
          @|  @@@@@@@@@@@@@@@@   @@          ${lower(5)}
          @|                      @@         ${lower(6)}
 ${extraFooter}
-`;
+`);
   } else {
-    return `
+    return trustedHtml(`
            ▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▄                  sumfetch
         ▄▓▓▀ ▄▓▓▀▓▓▓▀▓▓▄ ▀▀▓▓▄              -----------
       ▓▓▀  ▄▓▀   ▐▓▓  ▀▓▓    ▓▓▄             ABOUT
-    ▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓            ${config.name}
+    ▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓            ${escapeHtml(config.name)}
    ▓▓     ▓▓▓    ▐▓▓    ▐▓▓     ▓▓          ${aboutSlots[0] ?? ''}
 ▐▓▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▓       ${aboutSlots[1] ?? ''}
 ▐▓                                 ▐▓       -----------
@@ -94,7 +92,7 @@ ${extraFooter}
         ▀▓▓▄▄ ▀▓▓▄▓▓▄▓▓▓▄▄▓▓▀               ${lower(5)}
             ▀▓▓▓▓▓▓▓▓▓▓▓▀▀                  ${lower(6)}
 ${extraFooter}
-`;
+`);
   }
 };
 

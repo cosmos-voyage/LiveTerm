@@ -1,10 +1,11 @@
 import React from 'react';
 import * as bin from './bin';
 import { isCommandAvailable } from './bin/availability';
+import { CommandOutput } from './html';
 
 export const shell = async (
   command: string,
-  setHistory: (value: string) => void,
+  setHistory: (value: CommandOutput) => void,
   clearHistory: () => void,
   setCommand: React.Dispatch<React.SetStateAction<string>>,
 ) => {

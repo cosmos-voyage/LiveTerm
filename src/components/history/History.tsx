@@ -1,4 +1,5 @@
 import React from 'react';
+import { isTrustedHtml } from '../../utils/html';
 import { History as HistoryInterface } from './interface';
 import { Ps1 } from '../Ps1';
 
@@ -17,11 +18,21 @@ export const History: React.FC<{ history: Array<HistoryInterface> }> = ({
             <div className="flex-grow">{entry.command}</div>
           </div>
 
-          <p
-            className="whitespace-pre-wrap mb-2"
-            style={{ lineHeight: 'normal' }}
-            dangerouslySetInnerHTML={{ __html: entry.output }}
-          />
+          {/* Site-authored HTML keeps its links. All other output is text. */}
+          {isTrustedHtml(entry.output) ? (
+            <p
+              className="whitespace-pre-wrap mb-2"
+              style={{ lineHeight: 'normal' }}
+              dangerouslySetInnerHTML={{ __html: entry.output.html }}
+            />
+          ) : (
+            <p
+              className="whitespace-pre-wrap mb-2"
+              style={{ lineHeight: 'normal' }}
+            >
+              {entry.output}
+            </p>
+          )}
         </div>
       ))}
     </>

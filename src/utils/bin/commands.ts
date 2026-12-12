@@ -2,6 +2,7 @@
 
 import config from '../../../config.json';
 import { getReadme } from '../api';
+import { anchor, linkClass, trustedHtml } from '../html';
 import { isCommandAvailable } from './availability';
 
 const helpGroups: { title: string; entries: [string, string][] }[] = [
@@ -96,7 +97,7 @@ export const resume = async (args: string[]): Promise<string> => {
 };
 
 // Donate
-export const donate = async (args: string[]): Promise<string> => {
+export const donate = async (args: string[]) => {
   const paypal = config.donate_urls?.paypal;
   const patreon = config.donate_urls?.patreon;
   if (!paypal && !patreon) {
@@ -105,20 +106,16 @@ export const donate = async (args: string[]): Promise<string> => {
 
   const links = [];
   if (paypal) {
-    links.push(
-      `- <u><a class="text-light-blue dark:text-dark-blue underline" href="${paypal}" target="_blank">paypal</a></u>`,
-    );
+    links.push(`- ${anchor(paypal, 'paypal', { className: linkClass })}`);
   }
   if (patreon) {
-    links.push(
-      `- <u><a class="text-light-blue dark:text-dark-blue underline" href="${patreon}" target="_blank">patreon</a></u>`,
-    );
+    links.push(`- ${anchor(patreon, 'patreon', { className: linkClass })}`);
   }
 
-  return `thank you for your interest.
+  return trustedHtml(`thank you for your interest.
 here are the ways you can support my work:
 ${links.join('\n')}
-`;
+`);
 };
 
 // Contact
@@ -221,8 +218,8 @@ export const sudo = async (args?: string[]): Promise<string> => {
 };
 
 // Banner
-export const banner = (args?: string[]): string => {
-  return `
+export const banner = (args?: string[]) => {
+  return trustedHtml(`
  █████   █████    ███████    █████ █████   █████████     █████████  ██████████ ███████████
 ░░███   ░░███   ███░░░░░███ ░░███ ░░███   ███░░░░░███   ███░░░░░███░░███░░░░░█░░███░░░░░███
  ░███    ░███  ███     ░░███ ░░███ ███   ░███    ░███  ███     ░░░  ░███  █ ░  ░███    ░███
@@ -234,6 +231,8 @@ export const banner = (args?: string[]): string => {
 
 Type 'help' to see the list of available commands.
 Type 'sumfetch' to display summary.
-Type 'repo' or click <u><a class="text-light-blue dark:text-dark-blue underline" href="${config.repo}" target="_blank">here</a></u> for the Github repository.
-`;
+Type 'repo' or click ${anchor(config.repo, 'here', {
+    className: linkClass,
+  })} for the Github repository.
+`);
 };
