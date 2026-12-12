@@ -1,4 +1,5 @@
 import React from 'react';
+import { CommandOutput } from '../../utils/html';
 import { History } from './interface';
 
 export const useHistory = (defaultValue: Array<History>) => {
@@ -10,7 +11,7 @@ export const useHistory = (defaultValue: Array<History>) => {
     history,
     command,
     lastCommandIndex,
-    setHistory: (value: string) =>
+    setHistory: (value: CommandOutput) =>
       setHistory([
         ...history,
         {

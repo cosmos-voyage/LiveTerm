@@ -15,18 +15,20 @@ export const getReadme = async () => {
   return aboutText.replace(/\n$/, '');
 };
 
-export const getWeather = async (city: string) => {
+export const getWeather = async (city: string): Promise<string> => {
   try {
     const { data } = await axios.get(`https://wttr.in/${city}?ATm`);
-    return data;
-  } catch (error) {
-    return error;
+    return typeof data === 'string' ? data : 'weather: unavailable';
+  } catch {
+    return 'weather: unavailable';
   }
 };
 
 export const getQuote = async () => {
   const { data } = await axios.get('https://api.quotable.io/random');
+  const content = typeof data?.content === 'string' ? data.content : '';
+  const author = typeof data?.author === 'string' ? data.author : '';
   return {
-    quote: `“${data.content}” — ${data.author}`,
+    quote: `“${content}” — ${author}`,
   };
 };
