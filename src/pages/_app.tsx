@@ -6,7 +6,7 @@ const App = ({ Component, pageProps }) => {
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const onClickAnywhere = () => {
-    inputRef.current.focus();
+    inputRef.current?.focus();
   };
 
   return (
@@ -16,7 +16,6 @@ const App = ({ Component, pageProps }) => {
           name="viewport"
           content="initial-scale=1.0, width=device-width"
           key="viewport"
-          maximum-scale="1"
         />
       </Head>
 

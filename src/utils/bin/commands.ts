@@ -60,6 +60,10 @@ const helpGroups: { title: string; entries: [string, string][] }[] = [
 
 const alwaysListed = new Set(['clear', 'Tab']);
 
+const openExternal = (url: string) => {
+  window.open(url, '_blank', 'noopener,noreferrer');
+};
+
 // Help
 export const help = async (args: string[]): Promise<string> => {
   const sections = helpGroups
@@ -79,7 +83,7 @@ export const help = async (args: string[]): Promise<string> => {
 
 // Redirection
 export const repo = async (args: string[]): Promise<string> => {
-  window.open(`${config.repo}`);
+  openExternal(`${config.repo}`);
   return 'Opening Github repository...';
 };
 
@@ -92,7 +96,7 @@ export const resume = async (args: string[]): Promise<string> => {
   if (!config.resume_url) {
     return 'resume: unavailable';
   }
-  window.open(`${config.resume_url}`);
+  openExternal(`${config.resume_url}`);
   return 'Opening resume...';
 };
 
@@ -131,13 +135,13 @@ export const github = async (args: string[]): Promise<string> => {
   if (!config.social?.github) {
     return 'github: unavailable';
   }
-  window.open(`https://github.com/${config.social.github}/`);
+  openExternal(`https://github.com/${config.social.github}/`);
 
   return 'Opening github...';
 };
 
 export const tv = async (args: string[]): Promise<string> => {
-  window.open('https://tv.cosmos-voyage.top');
+  openExternal('https://tv.cosmos-voyage.top');
   return 'Opening LibreTV...';
 };
 
@@ -145,30 +149,46 @@ export const linkedin = async (args: string[]): Promise<string> => {
   if (!config.social?.linkedin) {
     return 'linkedin: unavailable';
   }
-  window.open(`https://www.linkedin.com/in/${config.social.linkedin}/`);
+  openExternal(`https://www.linkedin.com/in/${config.social.linkedin}/`);
 
   return 'Opening linkedin...';
 };
 
 // Search
 export const google = async (args: string[]): Promise<string> => {
-  window.open(`https://google.com/search?q=${args.join(' ')}`);
-  return `Searching google for ${args.join(' ')}...`;
+  const query = args.join(' ').trim();
+  if (!query) {
+    return 'Usage: google [query]';
+  }
+  openExternal(`https://google.com/search?q=${encodeURIComponent(query)}`);
+  return `Searching google for ${query}...`;
 };
 
 export const duckduckgo = async (args: string[]): Promise<string> => {
-  window.open(`https://duckduckgo.com/?q=${args.join(' ')}`);
-  return `Searching duckduckgo for ${args.join(' ')}...`;
+  const query = args.join(' ').trim();
+  if (!query) {
+    return 'Usage: duckduckgo [query]';
+  }
+  openExternal(`https://duckduckgo.com/?q=${encodeURIComponent(query)}`);
+  return `Searching duckduckgo for ${query}...`;
 };
 
 export const bing = async (args: string[]): Promise<string> => {
-  window.open(`https://bing.com/search?q=${args.join(' ')}`);
-  return `Wow, really? You are using bing for ${args.join(' ')}?`;
+  const query = args.join(' ').trim();
+  if (!query) {
+    return 'Usage: bing [query]';
+  }
+  openExternal(`https://bing.com/search?q=${encodeURIComponent(query)}`);
+  return `Wow, really? You are using bing for ${query}?`;
 };
 
 export const reddit = async (args: string[]): Promise<string> => {
-  window.open(`https://www.reddit.com/search/?q=${args.join(' ')}`);
-  return `Searching reddit for ${args.join(' ')}...`;
+  const query = args.join(' ').trim();
+  if (!query) {
+    return 'Usage: reddit [query]';
+  }
+  openExternal(`https://www.reddit.com/search/?q=${encodeURIComponent(query)}`);
+  return `Searching reddit for ${query}...`;
 };
 
 // Typical linux commands
@@ -213,7 +233,7 @@ export const emacs = async (args?: string[]): Promise<string> => {
 };
 
 export const sudo = async (args?: string[]): Promise<string> => {
-  window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank'); // ...I'm sorry
+  openExternal('https://www.youtube.com/watch?v=dQw4w9WgXcQ'); // ...I'm sorry
   return `Permission denied: with little power comes... no responsibility? `;
 };
 

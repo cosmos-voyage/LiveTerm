@@ -5,10 +5,14 @@ import aboutText from '../../about.md';
 // about.md is bundled locally. config.readmeUrl names that file; do not fetch a remote README.
 
 export const getProjects = async () => {
-  const { data } = await axios.get(
-    `https://api.github.com/users/${config.social.github}/repos`,
-  );
-  return data;
+  try {
+    const { data } = await axios.get(
+      `https://api.github.com/users/${config.social.github}/repos`,
+    );
+    return data;
+  } catch {
+    return null;
+  }
 };
 
 export const getReadme = async () => {
@@ -17,7 +21,9 @@ export const getReadme = async () => {
 
 export const getWeather = async (city: string): Promise<string> => {
   try {
-    const { data } = await axios.get(`https://wttr.in/${city}?ATm`);
+    const { data } = await axios.get(
+      `https://wttr.in/${encodeURIComponent(city)}?ATm`,
+    );
     return typeof data === 'string' ? data : 'weather: unavailable';
   } catch {
     return 'weather: unavailable';
@@ -25,10 +31,17 @@ export const getWeather = async (city: string): Promise<string> => {
 };
 
 export const getQuote = async () => {
-  const { data } = await axios.get('https://api.quotable.io/random');
-  const content = typeof data?.content === 'string' ? data.content : '';
-  const author = typeof data?.author === 'string' ? data.author : '';
-  return {
-    quote: `“${content}” — ${author}`,
-  };
+  try {
+    const { data } = await axios.get('https://api.quotable.io/random');
+    const content = typeof data?.content === 'string' ? data.content : '';
+    const author = typeof data?.author === 'string' ? data.author : '';
+    if (!content) {
+      return { quote: 'quote: unavailable' };
+    }
+    return {
+      quote: author ? `“${content}” — ${author}` : `“${content}”`,
+    };
+  } catch {
+    return { quote: 'quote: unavailable' };
+  }
 };

@@ -62,6 +62,6 @@ export function anchor(
 
   const className = options?.className;
   const classAttr = className ? ` class="${escapeHtml(className)}"` : '';
-  const link = `<a${classAttr} href="${escapeHtml(href)}" target="_blank">${text}</a>`;
+  const link = `<a${classAttr} href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
   return options?.underline === false ? link : `<u>${link}</u>`;
 }
