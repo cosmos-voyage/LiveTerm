@@ -1,4 +1,3 @@
-import axios from 'axios';
 import config from '../../config.json';
 import aboutText from '../../about.md';
 
@@ -6,10 +5,13 @@ import aboutText from '../../about.md';
 
 export const getProjects = async () => {
   try {
-    const { data } = await axios.get(
+    const res = await fetch(
       `https://api.github.com/users/${config.social.github}/repos`,
     );
-    return data;
+    if (!res.ok) {
+      return null;
+    }
+    return await res.json();
   } catch {
     return null;
   }
@@ -21,10 +23,14 @@ export const getReadme = async () => {
 
 export const getWeather = async (city: string): Promise<string> => {
   try {
-    const { data } = await axios.get(
+    const res = await fetch(
       `https://wttr.in/${encodeURIComponent(city)}?ATm`,
     );
-    return typeof data === 'string' ? data : 'weather: unavailable';
+    if (!res.ok) {
+      return 'weather: unavailable';
+    }
+    const text = await res.text();
+    return text ? text : 'weather: unavailable';
   } catch {
     return 'weather: unavailable';
   }
@@ -32,7 +38,11 @@ export const getWeather = async (city: string): Promise<string> => {
 
 export const getQuote = async () => {
   try {
-    const { data } = await axios.get('https://api.quotable.io/random');
+    const res = await fetch('https://api.quotable.io/random');
+    if (!res.ok) {
+      return { quote: 'quote: unavailable' };
+    }
+    const data = await res.json();
     const content = typeof data?.content === 'string' ? data.content : '';
     const author = typeof data?.author === 'string' ? data.author : '';
     if (!content) {
